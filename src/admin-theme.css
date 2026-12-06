@@ -1,0 +1,10 @@
+/*
+ * The packaged dashboard keeps its own design. The site brands it with one
+ * thing — its accent, per appearance (INTEGRATION.md §10). Hallmark's accent is
+ * 18-carat gold, a LIGHT metal carrying ink text on the site; on the light
+ * dashboard the same gold deepened to bronze carries white text, on the dark
+ * dashboard the gold itself carries ink. Owner monogram, primary buttons,
+ * Confirm, focus rings, selection and the schedule's "now" line follow it.
+ */
+:root .pbe-admin[data-mode='light'] { --pbe-accent: #755d2b; --pbe-accent-text: #ffffff; } /* white on bronze ≈6.3:1 */
+:root .pbe-admin[data-mode='dark']  { --pbe-accent: #c9a14a; --pbe-accent-text: #191e1d; } /* ink on gold ≈7:1 */

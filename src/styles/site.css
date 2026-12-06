@@ -1,0 +1,2596 @@
+/*
+ * Ingot — the page (Hallmark). Values come from tokens.css.
+ * One jeweller's bench and its marks: pumice pages, slate-green workroom walls, one owner-editable
+ * metal carrying ink text; Marcellus, inscriptional and engraved-looking, for headings and marks;
+ * Public Sans for reading. One ornament, the STRUCK MARK — a punch's cut-corner outline with a word
+ * struck into it. Photographs sit in a bezel (a fine inset keyline); buttons are cut-corner
+ * rectangles, never pills.
+ */
+
+/* ── Shell & shared ───────────────────────────────────────── */
+
+:root {
+  --surface: var(--paper);
+}
+
+/* The punch's outline: an octagon with 45° corners, --c its corner. Declared on every element that is
+   clipped to it (not on :root), so each one's own --c is used. */
+.struck,
+.struck__in,
+.btn::before,
+.answer::before,
+.step__tag,
+.qa__icon,
+.fact,
+.fact::before,
+.fact__value,
+.bench__n,
+.book__n,
+.book__n > span {
+  --cut-shape: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}
+
+.shell {
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  position: relative;
+  padding-block: var(--section-pad);
+}
+
+.section-title {
+  max-width: var(--measure-title);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+  text-wrap: balance;
+}
+
+.section-intro {
+  max-width: 38ch;
+  color: var(--ink-soft);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+
+/* Emphasis: the metal, never a slant — bronze on the pale pages, the light tone on slate. */
+.hl {
+  font-style: normal;
+  font-weight: inherit;
+  color: var(--accent-ink);
+}
+
+.made .hl,
+.site-footer .hl {
+  color: var(--accent-light);
+}
+
+/* The struck mark: two layers clipped to the punch's outline — the line, then the section's surface. */
+.struck {
+  --c: var(--cut);
+  display: inline-flex;
+  align-self: flex-start;
+  justify-self: start;
+  margin-bottom: var(--space-5);
+  padding: var(--strike-line);
+  background: currentColor;
+  color: var(--ink);
+  clip-path: var(--cut-shape);
+  line-height: 1;
+}
+
+.struck__in {
+  --c: calc(var(--cut) - 0.9px);
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2rem;
+  padding: 0.3rem 0.85rem 0.25rem calc(0.85rem + var(--tracking-strike) / 2);
+  background: var(--surface);
+  color: inherit;
+  clip-path: var(--cut-shape);
+  font-family: var(--font-display);
+  font-size: var(--text-strike);
+  letter-spacing: var(--tracking-strike);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.struck--filled {
+  color: var(--accent);
+}
+
+.struck--filled .struck__in {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Reveals: photographs rise into place; marks are struck — slightly large, then pressed in.
+   Nothing is hidden without html.js-reveal. */
+html.js-reveal [data-reveal] {
+  transition:
+    opacity var(--dur-enter) var(--ease-settle),
+    transform var(--dur-enter) var(--ease-settle);
+}
+
+html.js-reveal [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(var(--rise));
+}
+
+html.js-reveal .section-title[data-reveal]:not(.is-in) {
+  transform: none;
+}
+
+html.js-reveal .struck[data-reveal] {
+  transition:
+    opacity var(--dur-strike) var(--ease-soft),
+    transform var(--dur-strike) var(--ease-strike);
+}
+
+html.js-reveal .struck[data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: scale(var(--strike-scale));
+}
+
+/* ── Buttons & links ──────────────────────────────────────── */
+
+/* The metal is a layer behind the label, clipped to the punch's outline, so the focus ring stays whole. */
+.btn {
+  --c: var(--cut-small);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: var(--control);
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: var(--tracking-button);
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--button);
+  clip-path: var(--cut-shape);
+  transition: background-color var(--dur-quick) var(--ease-soft);
+}
+
+.btn:hover {
+  text-decoration: none;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn__arrow {
+  transition: transform var(--dur-quick) var(--ease-settle);
+}
+
+.btn:hover .btn__arrow {
+  transform: translateX(3px);
+}
+
+.btn--primary,
+.btn--header {
+  color: var(--on-button);
+}
+
+.btn--primary:hover::before,
+.btn--header:hover::before {
+  background: var(--button-hover);
+}
+
+.btn--large {
+  min-height: 3.5rem;
+  padding-inline: 1.75rem;
+  font-size: var(--text-lg);
+}
+
+.btn--header {
+  min-height: var(--tap);
+  padding-inline: 1.125rem;
+  font-size: var(--text-sm);
+}
+
+.btn__short {
+  display: none;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--accent-ink);
+  text-underline-offset: 0.35em;
+}
+
+.text-link:hover {
+  text-decoration-thickness: 3px;
+}
+
+.made :focus-visible,
+.site-footer :focus-visible {
+  outline-color: var(--on-spruce);
+}
+
+/* ── Banners ───────────────────────────────────────────────── */
+
+.banner {
+  position: relative;
+  z-index: var(--layer-banner);
+  padding: var(--space-2) var(--gutter);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.banner p {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.banner--preview {
+  background: var(--spruce-2);
+  color: var(--on-spruce);
+}
+
+.banner--draft {
+  background: var(--accent-tint);
+  color: var(--ink);
+}
+
+.banner__dot {
+  inline-size: var(--status-dot);
+  block-size: var(--status-dot);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+/* ── Header (over the pumice first screen, then frosted pumice) ── */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-header);
+  margin-bottom: calc(-1 * var(--header-bar));
+  color: var(--ink);
+  background: transparent;
+  transition:
+    box-shadow var(--dur-step) var(--ease-soft),
+    background-color var(--dur-step) var(--ease-soft);
+}
+
+.site-header.is-scrolled,
+.site-header.is-open {
+  background: var(--tracing);
+  box-shadow: 0 1px 0 var(--rule);
+  -webkit-backdrop-filter: blur(var(--tracing-blur));
+  backdrop-filter: blur(var(--tracing-blur));
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header.is-scrolled,
+  .site-header.is-open {
+    background: var(--tracing-solid);
+  }
+}
+
+.site-header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--gutter));
+  min-height: var(--header-bar);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.wordmark__mark {
+  inline-size: 2rem;
+  block-size: 2rem;
+  flex: none;
+}
+
+.mark__bar {
+  fill: var(--accent);
+}
+
+.wordmark__name {
+  font-family: var(--font-display);
+  font-size: var(--text-wordmark);
+  letter-spacing: var(--tracking-wordmark);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wordmark__descriptor {
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  line-height: 1.15;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wordmark__logo {
+  block-size: var(--logo-height);
+  inline-size: auto;
+  max-inline-size: var(--logo-max);
+  object-fit: contain;
+}
+
+.site-nav {
+  display: none;
+}
+
+.site-nav ul {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 var(--space-3);
+  color: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.45em;
+  white-space: nowrap;
+  transition: text-decoration-color var(--dur-quick) var(--ease-soft);
+}
+
+.site-nav a:hover {
+  text-decoration-color: var(--accent-ink);
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.menu-toggle {
+  position: relative;
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  border: 1.5px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.menu-toggle__lines,
+.menu-toggle__lines::before,
+.menu-toggle__lines::after {
+  position: absolute;
+  left: 50%;
+  inline-size: 1rem;
+  block-size: 1.5px;
+  margin-left: -0.5rem;
+  background: currentColor;
+  transition: transform var(--dur-step) var(--ease-spring);
+}
+
+.menu-toggle__lines {
+  top: 50%;
+  margin-top: -1px;
+}
+
+.menu-toggle__lines::before,
+.menu-toggle__lines::after {
+  content: '';
+  left: 0;
+  margin-left: 0;
+}
+
+.menu-toggle__lines::before {
+  top: -0.3rem;
+}
+
+.menu-toggle__lines::after {
+  top: 0.3rem;
+}
+
+.site-header.is-open .menu-toggle__lines {
+  background: transparent;
+}
+
+.site-header.is-open .menu-toggle__lines::before {
+  transform: translateY(0.3rem) rotate(45deg);
+}
+
+.site-header.is-open .menu-toggle__lines::after {
+  transform: translateY(-0.3rem) rotate(-45deg);
+}
+
+.phone-menu {
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.phone-menu[hidden] {
+  display: none;
+}
+
+.phone-menu ul {
+  display: grid;
+  margin: 0;
+  padding: var(--space-2) var(--gutter) var(--space-5);
+  list-style: none;
+  counter-reset: menu;
+}
+
+.phone-menu li {
+  counter-increment: menu;
+}
+
+.phone-menu a {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  min-height: calc(var(--tap) + var(--space-2));
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.1;
+  text-decoration: none;
+}
+
+.phone-menu a::before {
+  content: counter(menu, decimal-leading-zero);
+  flex: none;
+  inline-size: 1.75rem;
+  color: var(--accent-ink);
+  font-family: var(--font-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Photos: square-cut plates set in a bezel ──────────────── */
+
+.frame {
+  position: relative;
+  border-radius: var(--radius-photo);
+  overflow: hidden;
+  background: var(--oat-deep);
+}
+
+.frame img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* The bezel: a fine keyline set in from the photograph's edge, as a stone sits in its setting. */
+.frame::after {
+  content: '';
+  position: absolute;
+  inset: var(--bezel-inset);
+  z-index: 1;
+  border: 1px solid rgb(249 248 244 / 0.62);
+  pointer-events: none;
+}
+
+.photo-label {
+  position: absolute;
+  top: calc(var(--bezel-inset) + var(--space-2));
+  left: calc(var(--bezel-inset) + var(--space-2));
+  z-index: 2;
+  padding: 0.42rem 0.65rem 0.38rem;
+  background: rgb(249 248 244 / 0.94);
+  color: var(--ink);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: var(--tracking-tag);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sample-note {
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.sample-note .tag {
+  margin-right: var(--space-2);
+}
+
+/* ── What are you bringing in? (buff) ─────────────────────── */
+
+.bring {
+  --surface: var(--paper-2);
+  background: var(--paper-2);
+}
+
+.bring__head {
+  display: grid;
+  gap: var(--space-6);
+  margin-bottom: var(--head-gap);
+}
+
+.bring__words {
+  display: grid;
+  gap: var(--space-4);
+  align-content: end;
+}
+
+.bring__words .struck {
+  margin-bottom: var(--space-1);
+}
+
+.bring__photo {
+  position: relative;
+  display: none;
+  margin: 0;
+}
+
+.bring__photo .frame {
+  aspect-ratio: 1;
+}
+
+.bring__grid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.answers {
+  display: grid;
+  align-content: start;
+  border-top: 2px solid var(--ink);
+}
+
+.answer {
+  --c: var(--cut-small);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.answer::before {
+  content: '';
+  position: absolute;
+  inset: 0.25rem 0;
+  z-index: -1;
+  background: transparent;
+  clip-path: var(--cut-shape);
+  transition: background-color var(--dur-quick) var(--ease-soft);
+}
+
+.answer:hover::before {
+  background: var(--accent-wash);
+}
+
+.answer[aria-selected='true'] {
+  font-weight: 650;
+}
+
+.answer[aria-selected='true']::before {
+  background: var(--accent);
+}
+
+.answer__n {
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  letter-spacing: 0.04em;
+  font-variant-numeric: lining-nums;
+}
+
+.answer[aria-selected='true'] .answer__n {
+  color: var(--ink);
+}
+
+/* The job ticket: bench paper, a punched hole, ruled fields. */
+.ticket {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  background: var(--raised);
+  color: var(--ink-soft);
+  box-shadow: var(--shadow-print);
+}
+
+.ticket:focus-visible {
+  outline-offset: 4px;
+}
+
+.ticket::before {
+  content: '';
+  position: absolute;
+  top: var(--space-3);
+  left: 50%;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  margin-left: -0.4375rem;
+  border: 1.5px solid var(--line-soft);
+  border-radius: 50%;
+  background: var(--paper-2);
+}
+
+.ticket__inner {
+  display: grid;
+  gap: var(--space-4);
+  animation: rise var(--dur-step) var(--ease-settle);
+}
+
+.ticket__top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 3px double var(--ink);
+  color: var(--muted);
+  font-size: var(--text-micro);
+  font-weight: 650;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.ticket__no {
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket__answer {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.15;
+}
+
+.ticket__fields {
+  display: grid;
+}
+
+.ticket__row {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+
+.ticket__row dt {
+  color: var(--muted);
+  font-size: var(--text-micro);
+  font-weight: 650;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.ticket__row dd {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.ticket__row--appt dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.ticket__appt {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.ticket__kind {
+  color: var(--accent-ink);
+  font-size: var(--text-xs);
+  font-weight: 650;
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+}
+
+.ticket__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-5);
+}
+
+.ticket__figure {
+  color: var(--ink) !important;
+  font-family: var(--font-display);
+  font-size: var(--text-figure);
+  line-height: 1.05;
+  font-variant-numeric: lining-nums;
+}
+
+.ticket__from {
+  color: var(--muted);
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+}
+
+.ticket__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+.ticket__note {
+  flex: 1 1 14rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* ── Appointments & fees: the fee card ────────────────────── */
+
+.fees {
+  background: var(--paper);
+}
+
+.fees__head {
+  display: grid;
+  gap: var(--space-5);
+  margin-bottom: var(--head-gap);
+}
+
+.fees__head .struck {
+  margin-bottom: var(--space-4);
+}
+
+.feecard {
+  display: grid;
+  gap: var(--space-7);
+  padding: var(--desk-pad) clamp(var(--space-4), 3vw, var(--space-8));
+  background: var(--raised);
+  box-shadow: var(--shadow-print);
+}
+
+.feecard--loading {
+  gap: var(--space-4);
+}
+
+.feecol {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.feecol__title {
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.1;
+}
+
+.feelist {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fee {
+  border-bottom: 1px solid var(--rule);
+}
+
+.fee__link {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-2);
+  margin-inline: calc(-1 * var(--space-2));
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: background-color var(--dur-quick) var(--ease-soft);
+}
+
+.fee__link:hover {
+  background: var(--accent-wash);
+}
+
+.fee__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.fee__name {
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-service);
+  line-height: 1.15;
+}
+
+.fee__price {
+  flex: none;
+  color: var(--ink);
+  font-size: var(--text-price);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.fee__from {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.fee__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.fee__kind {
+  color: var(--accent-ink);
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+}
+
+.fee__kind::before {
+  content: '·';
+  margin-right: var(--space-2);
+  color: var(--muted);
+}
+
+.fee__text {
+  max-width: 52ch;
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.fee__for {
+  font-size: var(--text-sm);
+}
+
+.fee__for-label {
+  color: var(--accent-ink);
+  font-size: var(--text-micro);
+  font-weight: 650;
+  letter-spacing: var(--tracking-tag);
+  text-transform: uppercase;
+}
+
+.fee__book {
+  justify-self: start;
+  margin-top: var(--space-1);
+  color: var(--accent-ink);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+.fee__link:hover .fee__book {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.fees__after {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--head-gap);
+}
+
+.priced {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+}
+
+.priced__title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.priced__steps {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.priced__steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--ink);
+}
+
+.priced__n {
+  grid-row: span 2;
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-numeral);
+  line-height: 1;
+}
+
+.priced__name {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.priced__text {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.fees__small {
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.sizes {
+  --surface: var(--paper-2);
+  display: grid;
+  min-width: 0;
+  background: var(--paper-2);
+}
+
+.sizes__photo {
+  position: relative;
+  margin: 0;
+}
+
+.sizes__photo .frame {
+  aspect-ratio: 3 / 2;
+}
+
+.sizes__words {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.sizes__title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.sizes__text {
+  max-width: 48ch;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+/* A ring-size stick: the owner's size marks between fine graduations. */
+.sizes__stick {
+  display: flex;
+  flex-wrap: nowrap;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--ink-soft);
+  list-style: none;
+}
+
+.sizes__stick li {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  padding-top: 0.75rem;
+  background: linear-gradient(var(--ink-soft), var(--ink-soft)) 50% 0 / 1px 0.5rem no-repeat;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+}
+
+.sizes__stick li:nth-child(odd) {
+  background-size: 1px 0.3125rem;
+}
+
+/* Phones: two even rows of thirteen, so the marks never crowd. */
+@media (max-width: 639.98px) {
+  .sizes__stick {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+
+  .sizes__stick li {
+    flex: 0 0 calc(100% / 13);
+  }
+}
+
+/* ── How a commission comes together (slate) ──────────────── */
+
+.made {
+  --surface: var(--spruce);
+  background: var(--spruce);
+  color: var(--on-spruce-soft);
+}
+
+.made .section-title {
+  color: var(--on-spruce);
+}
+
+.made .struck {
+  color: var(--accent-light);
+}
+
+.made__grid {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.made__body {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.steps {
+  display: grid;
+  margin: var(--space-7) 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--spruce-line);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--spruce-line);
+}
+
+.step__n {
+  color: var(--accent-light);
+  font-family: var(--font-display);
+  font-size: var(--text-numeral);
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.step__body {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.step__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  color: var(--on-spruce);
+  font-family: var(--font-display);
+  font-size: var(--text-step);
+  line-height: 1.1;
+}
+
+.step__tag {
+  --c: var(--cut-small);
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+  padding: 0.15rem 0.6rem 0.1rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  clip-path: var(--cut-shape);
+  font-family: var(--font-text);
+  font-size: var(--text-micro);
+  font-weight: 650;
+  letter-spacing: var(--tracking-tag);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.step__text {
+  max-width: 48ch;
+  color: var(--on-spruce-soft);
+}
+
+.made__reserve {
+  max-width: 46ch;
+  margin-top: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--chalk-line);
+  color: var(--on-spruce);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.made__photo {
+  position: relative;
+  margin: 0;
+}
+
+.made__photo .frame {
+  aspect-ratio: 4 / 5;
+}
+
+/* ── Questions (buff) ─────────────────────────────────────── */
+
+.faq {
+  --surface: var(--paper-2);
+  background: var(--paper-2);
+}
+
+.faq__grid {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.faq__head {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+}
+
+.faq__head .struck {
+  margin-bottom: 0;
+}
+
+.faq__list {
+  display: grid;
+  border-top: 2px solid var(--ink);
+}
+
+.qa {
+  border-bottom: 1px solid var(--rule);
+}
+
+.qa summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--control);
+  padding: var(--space-4) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.qa summary::-webkit-details-marker {
+  display: none;
+}
+
+.qa__n {
+  flex: none;
+  inline-size: 2rem;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-variant-numeric: lining-nums;
+}
+
+.qa__q {
+  flex: 1 1 auto;
+  color: var(--ink);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.qa__icon {
+  --c: var(--cut-small);
+  position: relative;
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  background: var(--raised);
+  clip-path: var(--cut-shape);
+}
+
+.qa__icon::before,
+.qa__icon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  inline-size: 0.75rem;
+  block-size: 1.5px;
+  margin: -0.75px 0 0 -0.375rem;
+  background: var(--ink);
+  transition: transform var(--dur-step) var(--ease-spring);
+}
+
+.qa__icon::after {
+  transform: rotate(90deg);
+}
+
+.qa[open] .qa__icon {
+  background: var(--accent);
+}
+
+.qa[open] .qa__icon::after {
+  transform: rotate(0deg);
+}
+
+.qa__a {
+  max-width: 58ch;
+  padding: 0 var(--space-7) var(--space-5) calc(2rem + var(--space-4));
+  color: var(--ink-soft);
+}
+
+/* ── Booking band (buff) ──────────────────────────────────── */
+
+.contact-instead {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.contact-instead__title {
+  font-size: var(--text-xl);
+}
+
+.contact-instead__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Visit ────────────────────────────────────────────────── */
+
+.open-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.open-status__dot {
+  inline-size: var(--status-dot);
+  block-size: var(--status-dot);
+  border-radius: var(--radius-pill);
+  background: var(--line-soft);
+}
+
+.open-status[data-open='true'] .open-status__dot {
+  background: var(--mark);
+  box-shadow: 0 0 0 4px var(--mark-halo);
+}
+
+.hours {
+  display: grid;
+}
+
+.hours__row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 1fr) auto;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.hours__row dd {
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hours__row--today {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.hours-changes h4 {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.hours-changes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.contact {
+  display: grid;
+  gap: var(--space-1);
+  font-style: normal;
+}
+
+.contact__name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.1;
+}
+
+.contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* ── Footer (slate) ───────────────────────────────────────── */
+
+.site-footer {
+  --surface: var(--spruce);
+  position: relative;
+  overflow: clip;
+  padding-top: var(--section-pad-compact);
+  background: var(--spruce);
+  color: var(--on-spruce-soft);
+}
+
+.site-footer__inner {
+  display: grid;
+  gap: var(--space-7);
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.site-footer__brand {
+  display: grid;
+  gap: var(--space-5);
+  justify-items: start;
+  align-content: start;
+}
+
+.site-footer__tagline {
+  max-width: 34ch;
+  color: var(--on-spruce-soft);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.site-footer__col {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.site-footer__label {
+  color: var(--on-spruce-faint);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.site-footer__col ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer a {
+  color: var(--on-spruce);
+}
+
+.site-footer .btn--primary {
+  color: var(--on-button);
+}
+
+.site-footer__col a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  text-decoration: none;
+}
+
+.site-footer__col a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-light);
+  text-underline-offset: 0.3em;
+}
+
+.site-footer__contact {
+  display: grid;
+  font-style: normal;
+}
+
+/* The hallmark row: the maker's mark struck solid, then the page's marks in gold outline. */
+
+.site-footer__meta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--space-4) var(--gutter) calc(var(--space-6) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--spruce-line);
+  color: var(--on-spruce-faint);
+  font-size: var(--text-sm);
+}
+
+.site-footer__staff {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+/* ── Motion off ───────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket__inner {
+    animation: none;
+  }
+}
+
+/* ── Small phones ─────────────────────────────────────────── */
+
+@media (max-width: 479.98px) {
+  .wordmark__descriptor {
+    display: none;
+  }
+
+  .btn__long {
+    display: none;
+  }
+
+  .btn__short {
+    display: inline;
+  }
+
+  .ticket {
+    padding-inline: var(--space-4);
+  }
+
+  .feecard {
+    padding-inline: var(--space-4);
+  }
+
+  .fee__line {
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .qa__a {
+    padding-right: 0;
+  }
+}
+
+/* Phones whose first screen is short: the headline and the action first. */
+
+@media (max-width: 359.98px) {
+  .site-header__bar {
+    gap: var(--space-2);
+  }
+
+  .ticket__foot .btn {
+    white-space: normal;
+    text-align: center;
+  }
+
+  .ticket__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Tablet (640) ─────────────────────────────────────────── */
+
+@media (min-width: 640px) {
+  .answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-5);
+  }
+
+  .ticket__row {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: baseline;
+  }
+
+  .ticket__pair .ticket__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .priced__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .priced__steps li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .priced__n {
+    grid-row: auto;
+    margin-bottom: var(--space-2);
+  }
+
+  .sizes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .sizes--text {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sizes__photo .frame {
+    block-size: 100%;
+    aspect-ratio: auto;
+    min-block-size: 16rem;
+  }
+
+  .sizes__words {
+    align-content: center;
+    padding: var(--space-6);
+  }
+
+  .site-footer__inner {
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Wide (960) ───────────────────────────────────────────── */
+
+@media (min-width: 960px) {
+  /* The first screen: the words beside a tall photograph, one screen tall. */
+
+  .bring__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .bring--photo .bring__photo {
+    display: block;
+    inline-size: clamp(12rem, 18vw, 16rem);
+  }
+
+  .bring__grid {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: start;
+    gap: var(--space-8);
+  }
+
+  .answers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ticket {
+    padding: var(--space-7) var(--space-7) var(--space-6);
+  }
+
+  .fees__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .feecard[data-columns='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-9);
+    background:
+      linear-gradient(var(--rule), var(--rule)) 50% var(--desk-pad) / 1px calc(100% - 2 * var(--desk-pad)) no-repeat,
+      var(--raised);
+  }
+
+  .fees__after {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
+    gap: var(--space-9);
+  }
+
+  .fees__after--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .priced__steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .priced__steps li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .priced__n {
+    grid-row: span 2;
+    margin-bottom: 0;
+  }
+
+  .sizes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sizes__photo .frame {
+    block-size: auto;
+    min-block-size: 0;
+    aspect-ratio: 3 / 2;
+  }
+
+  .made__grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: var(--space-9);
+  }
+
+  .made--text .made__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .faq__grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+    gap: var(--space-9);
+  }
+
+  .faq__head {
+    position: sticky;
+    top: calc(var(--header-bar) + var(--space-6));
+    align-self: start;
+  }
+
+  /* The booking card stands inside the photograph's frame: one stacked cell, no empty band. */
+}
+
+/* The header's sections: only when the row fits beside the name and the button. */
+@media (min-width: 1120px) {
+  .site-nav {
+    display: block;
+  }
+
+  .menu-toggle,
+  .phone-menu {
+    display: none;
+  }
+}
+
+@media (min-width: 1120px) and (max-width: 1279.98px) {
+  .wordmark__descriptor {
+    display: none;
+  }
+}
+
+/* ══ Batch review pass: the page's own layout ════════════════════════════════════════════════════════ */
+
+/* ── The first screen: an engraved plate ──────────────────────
+   The headline cut across the full width; under it the STAMP LINE, the live facts each struck into a
+   cut-corner cartouche between two rules; the sentence and the actions; then the bench as a 21:9 strip. */
+
+.hero {
+  position: relative;
+  overflow: clip;
+  padding-bottom: var(--section-pad-compact);
+  background: var(--paper);
+}
+
+.hero--no-photo {
+  padding-bottom: var(--space-6);
+}
+
+.hero__plate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: calc(var(--header-bar) + var(--space-6)) var(--gutter) var(--space-6);
+}
+
+/* What · where, on one ruled line that runs on to the plate's edge. */
+.hero__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.hero__kicker::after {
+  content: '';
+  flex: 1 1 3rem;
+  block-size: 1px;
+  background: var(--rule);
+}
+
+.hero__place::before {
+  content: '·';
+  margin-right: var(--space-3);
+}
+
+.hero__title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-plate);
+  font-weight: var(--weight-display);
+  letter-spacing: -0.015em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* The stamp line: a heavy rule above, a hairline below, as a plate's border is cut. */
+.hero__stamps {
+  padding-block: var(--space-4);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.hero__lede {
+  max-width: var(--measure-lede);
+  color: var(--ink-soft);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+/* Each fact a cartouche: an ink outline (the element) round a pumice face (::before), both cut to the
+   punch's outline; the value struck solid in the metal inside it. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts--loading {
+  min-height: 3.25rem;
+}
+
+.facts > li {
+  display: flex;
+}
+
+.fact {
+  --c: var(--cut-small);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.25rem;
+  padding: 0.4375rem 1rem 0.4375rem 0.4375rem;
+  background: var(--ink);
+  clip-path: var(--cut-shape);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.fact::before {
+  --c: calc(var(--cut-small) - 0.6px);
+  content: '';
+  position: absolute;
+  inset: var(--strike-line);
+  background: var(--paper);
+  clip-path: var(--cut-shape);
+}
+
+.fact > * {
+  position: relative;
+}
+
+a.fact:hover .fact__term {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-ink);
+  text-underline-offset: 0.25em;
+}
+
+.fact__value {
+  --c: 0.3125rem;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.375rem;
+  padding: 0.3rem 0.7rem 0.2rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  clip-path: var(--cut-shape);
+  font-family: var(--font-display);
+  font-size: var(--text-fact);
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums;
+}
+
+.fact__term {
+  max-width: 16ch;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.fact--status {
+  padding-left: 1rem;
+  gap: var(--space-2);
+}
+
+.fact--status .fact__term {
+  max-width: none;
+}
+
+.fact__dot {
+  inline-size: var(--status-dot);
+  block-size: var(--status-dot);
+  border-radius: var(--radius-pill);
+  background: var(--line-soft);
+}
+
+.fact--status[data-open='true'] .fact__dot {
+  background: var(--mark);
+  box-shadow: 0 0 0 4px var(--mark-halo);
+}
+
+.hero__strip {
+  position: relative;
+  width: min(calc(100% - 2 * var(--gutter)), var(--page-max));
+  margin: 0 auto;
+}
+
+.frame--strip {
+  aspect-ratio: 16 / 9;
+  inline-size: 100%;
+}
+
+.frame--strip img {
+  object-position: 72% 50%;
+}
+
+/* Phones and tablets: the headline, then the actions, the stamps (today's status first) and the
+   sentence — the actions and the status on the first screen. */
+@media (max-width: 959.98px) {
+  .hero__row {
+    display: contents;
+  }
+
+  .hero__actions {
+    order: 1;
+  }
+
+  .hero__stamps {
+    order: 2;
+  }
+
+  .hero__lede {
+    order: 3;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .hero__place::before {
+    content: none;
+  }
+
+  .facts > .fact--status {
+    order: -1;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .hero__plate {
+    gap: var(--space-4);
+  }
+
+  .hero__title {
+    font-size: 2.125rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .frame--strip {
+    aspect-ratio: 21 / 9;
+    max-block-size: 72svh;
+  }
+
+  .frame--strip img {
+    object-position: 50% 45%;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-5) var(--space-8);
+  }
+
+  .hero__actions {
+    justify-content: flex-end;
+  }
+}
+
+/* ── The bench: a plan with its legend (pumice) ───────────── */
+
+.bench {
+  background: var(--paper);
+}
+
+.bench__layout {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.bench__head {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.bench__head .struck {
+  margin-bottom: 0;
+}
+
+.bench__text {
+  max-width: 40ch;
+  color: var(--ink-soft);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+/* The sheet: bench paper, a fine ink border, the photograph and under it the legend. */
+.bench__plan {
+  display: grid;
+  gap: var(--space-5);
+  padding: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
+  border: 1px solid var(--ink);
+  background: var(--raised);
+}
+
+.bench__photo {
+  position: relative;
+  margin: 0;
+}
+
+.bench__photo .frame {
+  aspect-ratio: 2 / 1;
+}
+
+.bench__register {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-2) clamp(0.25rem, 0.1rem + 0.6vw, 0.75rem) var(--space-2);
+}
+
+.bench__photo + .bench__register {
+  padding-top: var(--space-5);
+  border-top: 3px double var(--ink);
+}
+
+.bench__list h3 {
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.bench__list ol,
+.bench__list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bench__list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  padding-block: var(--space-1);
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+/* Each line numbered in a small struck stamp: ink, the number in pumice. */
+.bench__n {
+  --c: 0.25rem;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-inline-size: 2.125rem;
+  block-size: 1.5rem;
+  padding-inline: 0.35rem;
+  background: var(--ink);
+  clip-path: var(--cut-shape);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  font-variant-numeric: lining-nums;
+}
+
+.bench__list--no li {
+  color: var(--muted);
+}
+
+/* An open cross: two hairlines. */
+.bench__x {
+  flex: none;
+  inline-size: 2.125rem;
+  block-size: 0.75rem;
+  background:
+    linear-gradient(45deg, transparent calc(50% - 0.6px), var(--muted) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px)) center / 0.75rem 0.75rem no-repeat,
+    linear-gradient(-45deg, transparent calc(50% - 0.6px), var(--muted) calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px)) center / 0.75rem 0.75rem no-repeat;
+}
+
+@media (min-width: 640px) {
+  .bench__register {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+}
+
+@media (min-width: 960px) {
+  .bench__layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .bench__head {
+    position: sticky;
+    top: calc(var(--header-bar) + var(--space-6));
+  }
+
+  .bench--text .bench__layout {
+    align-items: end;
+  }
+}
+
+/* ── Booking: the booking slip and its tear-off stub (pumice) ─ */
+
+.book {
+  --surface: var(--raised);
+  background: var(--paper);
+}
+
+.slip {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 1.5rem 3rem -2rem rgb(25 30 29 / 0.45);
+}
+
+.slip__main {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+  min-width: 0;
+  padding: clamp(1.25rem, 0.75rem + 2.4vw, 3.25rem);
+}
+
+.slip__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--ink);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.book__head {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.book__head .struck {
+  margin-bottom: 0;
+}
+
+.book__title {
+  max-width: 18ch;
+}
+
+.book__intro {
+  max-width: 46ch;
+  color: var(--ink-soft);
+  font-size: var(--text-md);
+}
+
+.book__steps {
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book__steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  align-content: start;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+/* Each step's number struck into a small stamp: an ink outline round bench paper. */
+.book__n {
+  --c: 0.375rem;
+  grid-row: span 2;
+  display: inline-grid;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: var(--strike-line);
+  background: var(--ink);
+  clip-path: var(--cut-shape);
+}
+
+.book__n > span {
+  --c: calc(0.375rem - 0.6px);
+  display: grid;
+  place-items: center;
+  background: var(--raised);
+  clip-path: var(--cut-shape);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.book__step {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.book__text {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.book__loading {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The stub, past a perforated edge with a notch punched at each end. */
+.slip__stub {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-5);
+  border-top: 2px dashed var(--line-soft);
+  background: var(--raised);
+}
+
+.slip__stub::before,
+.slip__stub::after {
+  content: '';
+  position: absolute;
+  top: -0.75rem;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.slip__stub::before {
+  left: -0.6875rem;
+}
+
+.slip__stub::after {
+  right: -0.6875rem;
+}
+
+.slip__mark {
+  margin: 0;
+  align-self: center;
+  justify-self: center;
+}
+
+.slip__mark .struck__in {
+  min-block-size: 2.75rem;
+  padding-inline: 1.25rem calc(1.25rem + var(--tracking-strike) / 2);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 479.98px) {
+  .slip__stub .btn {
+    inline-size: 100%;
+    justify-content: center;
+    min-inline-size: 0;
+    padding-inline: 1rem;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (min-width: 760px) {
+  .book__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  .slip {
+    grid-template-columns: minmax(0, 1fr) minmax(21rem, 25rem);
+  }
+
+  .slip--no-stub {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .slip__stub {
+    border-top: 0;
+    border-left: 2px dashed var(--line-soft);
+  }
+
+  .slip__stub::before,
+  .slip__stub::after {
+    top: auto;
+    left: -0.75rem;
+    right: auto;
+  }
+
+  .slip__stub::before {
+    top: -0.6875rem;
+  }
+
+  .slip__stub::after {
+    bottom: -0.6875rem;
+  }
+}
+
+/* ── Visit: the assay plate and the address card (buff) ───── */
+
+.visit {
+  --surface: var(--paper-2);
+  background: var(--paper-2);
+}
+
+.visit__head {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--head-gap);
+}
+
+.visit__head .struck {
+  margin-bottom: 0;
+}
+
+.visit__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+/* The plate: slate, an engraved keyline set in from its edge, the days cut in Marcellus. */
+.plate {
+  --surface: var(--spruce);
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: clamp(1.5rem, 1rem + 2vw, 3rem);
+  background: var(--spruce);
+  color: var(--on-spruce-soft);
+}
+
+.plate::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-2);
+  border: 1px solid var(--chalk-line);
+  pointer-events: none;
+}
+
+.plate__title {
+  color: var(--on-spruce);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.1;
+}
+
+.plate .open-status {
+  color: var(--on-spruce);
+}
+
+.plate .open-status__dot {
+  background: var(--on-spruce-faint);
+}
+
+.plate .open-status[data-open='true'] .open-status__dot {
+  background: #7fc79b;
+  box-shadow: 0 0 0 4px rgb(127 199 155 / 0.22);
+}
+
+.plate .hours__row {
+  grid-template-columns: minmax(7rem, 1fr) auto;
+  padding-block: var(--space-3);
+  border-bottom-color: var(--spruce-line);
+}
+
+.plate .hours__row:first-child {
+  border-top: 1px solid var(--spruce-line);
+}
+
+.plate .hours__row dt {
+  color: var(--on-spruce);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  letter-spacing: 0.03em;
+}
+
+.plate .hours__row dd {
+  color: var(--on-spruce-soft);
+}
+
+.plate .hours__row--today {
+  box-shadow: inset 3px 0 0 var(--accent-light);
+  padding-left: var(--space-3);
+}
+
+.plate .hours__row--today dt,
+.plate .hours__row--today dd {
+  color: var(--accent-light);
+}
+
+/* On the narrowest phones the times go under their day rather than past the keyline. */
+@media (max-width: 419.98px) {
+  .plate .hours__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .plate .hours__row dd {
+    text-align: start;
+  }
+}
+
+.plate .hours-changes h4 {
+  color: var(--on-spruce);
+}
+
+.plate .hours-changes ul,
+.plate .quiet-state {
+  color: var(--on-spruce-soft);
+}
+
+/* The address card: bench paper, the studio's photograph across its top. */
+.address-card {
+  display: grid;
+  align-content: start;
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+.address-card__photo {
+  position: relative;
+  margin: 0;
+}
+
+.address-card__photo .frame {
+  aspect-ratio: 4 / 3;
+}
+
+.address-card__body {
+  display: grid;
+  gap: var(--space-6);
+  padding: clamp(1.25rem, 1rem + 1.4vw, 2.25rem);
+}
+
+.address-card h3 {
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.address-card__note p {
+  max-width: 44ch;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 760px) and (max-width: 959.98px) {
+  .address-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .address-card__photo .frame {
+    block-size: 100%;
+    aspect-ratio: auto;
+    min-block-size: 18rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .visit__layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: var(--space-7);
+    align-items: start;
+  }
+}
+
+/* ── Footer: the hallmark row, then the name at reading size (slate) ── */
+
+.site-footer__marks {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--gutter));
+  margin: 0 auto var(--space-8);
+  padding-inline: var(--gutter);
+}
+
+.site-footer__marks::before,
+.site-footer__marks::after {
+  content: '';
+  flex: 1 1 2rem;
+  border-top: 1px solid var(--chalk-line);
+}
+
+.hallmarks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hallmarks .struck {
+  margin: 0;
+  color: var(--accent-light);
+}
+
+.hallmarks .struck__in {
+  min-block-size: 2.5rem;
+  font-size: 0.8125rem;
+}
+
+.hallmarks .struck--maker {
+  color: var(--accent);
+}
+
+.hallmarks .struck--maker .struck__in {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.site-footer__name {
+  color: var(--on-spruce);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.1;
+}
+
+@media (max-width: 639.98px) {
+  .site-footer__marks::before,
+  .site-footer__marks::after {
+    display: none;
+  }
+
+  .site-footer__marks {
+    justify-content: center;
+  }
+}
